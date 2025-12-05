@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My GPU Customization Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at top, #0f0f17, #050507);
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* Futuristic glowing grid background */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('ROG.gif');
+            opacity: 0.08;
+            z-index: -1;
+            animation: drift 25s linear infinite;
+        }
+        @keyframes drift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(200px); }
+        }
+
+        header {
+            background: rgba(10, 10, 15, 0.8);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1f1f22;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: #6bb6ff;
+            letter-spacing: 2px;
+            margin: 0;
+            text-shadow: 0 0 10px #6bb6ff;
+            font-size: clamp(16px, 4vw, 28px);
+        }
+
+        /* Mobile adjustments for header */
+        @media (max-width: 768px) {
+            header {
+                padding: 15px;
+            }
+            
+            header h1 {
+                font-size: clamp(14px, 5vw, 18px);
+                letter-spacing: 1px;
+            }
+            
+            .social-nav {
+                gap: 12px;
+            }
+            
+            .social-nav .icon img {
+                width: 28px;
+                height: 28px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 12px;
+            }
+            
+            .social-nav {
+                gap: 10px;
+            }
+            
+            .social-nav .icon img {
+                width: 24px;
+                height: 24px;
+            }
+        }
+        nav a {
+            color: #cccccc;
+            margin-left: 20px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        nav a:hover {
+            color: #6bb6ff;
+            text-shadow: 0 0 8px #6bb6ff;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* Glowing futuristic post cards */
+        .post-card {
+            background: rgba(20, 20, 26, 0.75);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #1f1f22;
+            box-shadow: 0 0 20px rgba(0, 150, 255, 0.08);
+            transition: 0.25s;
+            backdrop-filter: blur(6px);
+        }
+        .post-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 25px rgba(0, 150, 255, 0.25);
+            border-color: #6bb6ff;
+        }
+
+        .post-title {
+            font-size: 26px;
+            color: #6bb6ff;
+            margin: 0 0 10px;
+            text-shadow: 0 0 8px #6bb6ff;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .post-date {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .post-excerpt {
+            color: #cfcfcf;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        /* Image gallery container */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        /* Gallery items (images and videos) */
+        .gallery-item {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            border-radius: 10px;
+            border: 1px solid #2a2a33;
+            transition: 0.2s;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        .gallery-item:hover {
+            filter: brightness(1.15);
+            transform: scale(1.02);
+        }
+
+        .post-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Video play icon overlay */
+        .video-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(107, 182, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            border: 2px solid rgba(107, 182, 255, 0.6);
+            transition: 0.3s;
+        }
+        .gallery-item:hover .video-overlay {
+            background: rgba(107, 182, 255, 0.5);
+            box-shadow: 0 0 20px rgba(107, 182, 255, 0.8);
+        }
+        .video-overlay::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 20px solid #fff;
+            border-top: 12px solid transparent;
+            border-bottom: 12px solid transparent;
+            margin-left: 4px;
+        }
+
+        /* Lightbox styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(107, 182, 255, 0.5);
+            animation: zoomIn 0.3s ease;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 40px;
+            color: #fff;
+            cursor: pointer;
+            background: rgba(107, 182, 255, 0.2);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            border: 2px solid rgba(107, 182, 255, 0.5);
+        }
+        .lightbox-close:hover {
+            background: rgba(107, 182, 255, 0.4);
+            transform: rotate(90deg);
+            box-shadow: 0 0 20px rgba(107, 182, 255, 0.8);
+        }
+
+        /* Navigation arrows */
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 50px;
+            color: #fff;
+            cursor: pointer;
+            background: rgba(107, 182, 255, 0.2);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            border: 2px solid rgba(107, 182, 255, 0.5);
+            user-select: none;
+        }
+        .lightbox-nav:hover {
+            background: rgba(107, 182, 255, 0.4);
+            box-shadow: 0 0 20px rgba(107, 182, 255, 0.8);
+        }
+        .lightbox-prev {
+            left: 40px;
+        }
+        .lightbox-next {
+            right: 40px;
+        }
+        .lightbox-nav.hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            border-top: 1px solid #1f1f22;
+            color: #666;
+        }
+        .social-nav {
+            position: static;
+            display: flex;
+            gap: 18px;
+            z-index: 9999;
+        }
+
+        .social-nav .icon img {
+            width: 32px;
+            height: 32px;
+            filter: grayscale(1) brightness(0.9);
+            transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+            opacity: 0.85;
+        }
+
+        .social-nav .icon:hover img {
+            transform: scale(1.18);
+            opacity: 1;
+            filter: grayscale(0) brightness(1.3) drop-shadow(0 0 10px #00eaff);
+        }
+        .reddit a {
+            color: #6bb6ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .reddit a:hover {
+            text-decoration: underline;
+        }
+        /* Mobile-specific adjustments */
+        @media (max-width: 768px) {
+            header {
+                padding: 12px 15px;
+            }
+            
+            header h1 {
+                font-size: 18px;
+                letter-spacing: 1px;
+            }
+            
+            .social-nav .icon img {
+                width: 24px;
+                height: 24px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .post-card {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+            
+            .post-title {
+                font-size: 20px;
+                margin-bottom: 8px;
+            }
+            
+            .post-date {
+                font-size: 12px;
+            }
+            
+            .post-excerpt {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+            
+            .image-gallery {
+                gap: 10px;
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-item {
+                height: 220px;
+            }
+            
+            .lightbox-content {
+                max-width: 90%;
+                max-height: 75%;
+            }
+            
+            .lightbox-close {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 28px;
+            }
+            
+            .lightbox-nav {
+                width: 45px;
+                height: 45px;
+                font-size: 36px;
+            }
+            
+            .lightbox-prev {
+                left: 10px;
+            }
+            
+            .lightbox-next {
+                right: 10px;
+            }
+            
+            .video-overlay {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .video-overlay::after {
+                border-left: 14px solid #fff;
+                border-top: 9px solid transparent;
+                border-bottom: 9px solid transparent;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-item {
+                height: 200px;
+            }
+            
+            .lightbox-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 32px;
+            }
+        }
+
+        /* Prevent horizontal scroll on small screens */
+        @media (max-width: 600px) {
+            .post-card:hover {
+                transform: translateY(-3px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <header>
+        <h1>GPU MOD JOURNEY</h1>
+        <nav class="social-nav">
+            <div class="nav-links">
+                <a href="https://www.instagram.com/dxlx.bxnxdxct" target="_blank" class="icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2111/2111463.png" alt="Instagram">
+                </a>
+        
+                <a href="https://www.facebook.com/torpengakasi" target="_blank" class="icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" alt="Facebook">
+                </a>
+        
+                <a href="https://github.com/ocumendale" target="_blank" class="icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/733/733553.png" alt="Github">
+                </a>
+            </div>
+        </nav>        
+    </header>
+
+    <div class="container">
+        <div class="post-card">
+            <h2 class="post-title">Starting the Journey — My Stock GPU Setup</h2>
+            <p class="post-date">Nov 25, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="1.jpeg">
+                    <img class="post-img" src="1.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="2.jpeg">
+                    <img class="post-img" src="2.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">I always wanted a white GPU for my dream Midnight Build. With the combination of a black chassis and white components, it looks fantastic and super awesome to look at. Then it came to my mind: “Why don’t I turn my boring black GPU into a white one?” With that idea, I started watching a lot of YouTube tutorials on how to spray paint a video card. This is what my stock GPU looked like—an Asus Phoenix GTX 1660 Super OC.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Materials needed and Initial Design</h2>
+            <p class="post-date">Nov 26, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="spray.jpeg">
+                    <img class="post-img" src="spray.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="initialdesign.jpeg">
+                    <img class="post-img" src="initialdesign.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">After watching tons of tutorials, I started gathering materials and bought some spray paint and masking tape. I even inverted the colors of my GPU photo to make it look white, and that became my initial design.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Disassembly</h2>
+            <p class="post-date">Nov 26, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="3.jpeg">
+                    <img class="post-img" src="3.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="4.jpeg">
+                    <img class="post-img" src="4.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="5.jpeg">
+                    <img class="post-img" src="5.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="6.jpeg">
+                    <img class="post-img" src="6.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">I grabbed my tools and started disassembling my GPU. I needed to be careful since I might damage some important parts. I took apart everything—from the GPU shroud to the GPU fan. I couldn’t remove the heatsink because I think one of the screws is stripped, so I just left it as is.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Taping and Prep Work</h2>
+            <p class="post-date">Nov 26, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="7.jpeg">
+                    <img class="post-img" src="7.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="8.jpeg">
+                    <img class="post-img" src="8.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="tape.jpeg">
+                    <img class="post-img" src="tape.jpeg">
+                </div>
+                <div class="gallery-item" data-type="video" data-src="samurai.mp4">
+                    <video class="post-video" muted>
+                        <source src="samurai.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-overlay"></div>
+                </div>
+            </div>
+            <p class="post-excerpt">I taped the heatsink since it couldn’t be removed due to the loose thread. I also taped some details at the back of my GPU because I thought it would be awesome to leave some parts black once the whole GPU becomes white.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Spray Painting</h2>
+            <p class="post-date">Nov 27, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="9.jpeg">
+                    <img class="post-img" src="9.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="10.jpeg">
+                    <img class="post-img" src="10.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="11.jpeg">
+                    <img class="post-img" src="11.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">Then I started spray painting the GPU. The first coat was the thinnest coat, just like in the YouTube videos I watched. The third one was the thickest. I messed up the last coat (the 5th one), and now it has a wave on it LOL. I asked my uncle—who’s a painter—for help to fix the paint wave. He said it would be done in a day.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Final Design</h2>
+            <p class="post-date">Nov 29, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="12.jpeg">
+                    <img class="post-img" src="12.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="13.jpeg">
+                    <img class="post-img" src="13.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="14.jpeg">
+                    <img class="post-img" src="14.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">After my uncle finished, I finally had the GPU shell back, and I started editing the final design. From GTX… why not make it RTX? LOL. I love Team Spirit’s logo since they’re my favorite DOTA 2 team, so I thought it would look great on my GPU.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Adding The Designs and Details</h2>
+            <p class="post-date">Nov 30, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="15.jpeg">
+                    <img class="post-img" src="15.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="16.jpeg">
+                    <img class="post-img" src="16.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="17.jpeg">
+                    <img class="post-img" src="17.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="18.jpeg">
+                    <img class="post-img" src="18.jpeg">
+                </div>
+                <div class="gallery-item" data-type="video" data-src="ultraviolet.mp4">
+                    <video class="post-video" muted>
+                        <source src="ultraviolet.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-overlay"></div>
+                </div>
+            </div>
+            <p class="post-excerpt">I asked my girlfriend to help me cut the stickers. My initial plan was to paint the design, but that’s kinda hard for someone like me with zero artistic talent, so stickers were the best choice. We cut the sticker design and placed it on the GPU. On the backside, we painted the small details using black cutics, then used ultraviolet light to dry it.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Final Assembly</h2>
+            <p class="post-date">Nov 30, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="19.jpeg">
+                    <img class="post-img" src="19.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="thermal.jpeg">
+                    <img class="post-img" src="thermal.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">Since all the designs and detail painting were done, I started assembling the GPU back together. Of course, before doing that, I made sure the GPU was clean—brushed it well using my non-static brush. I used Arctic MX-4 thermal paste for better cooling.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Finish Product</h2>
+            <p class="post-date">Nov 30, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="20.jpeg">
+                    <img class="post-img" src="20.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="21.jpeg">
+                    <img class="post-img" src="21.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">And voilà! This is the finished product, and it looks pretty cool. Honestly, I love the minimalist white design with the Team Spirit logo and the ROG logo. It’s a 10/10 for me, and I’m really happy that it turned out great.</p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">GTX 1660 Super to RTX 3090 Ti</h2>
+            <p class="post-date">Dec 1, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="regedit.png">
+                    <img class="post-img" src="regedit.png">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="friendlyname.png">
+                    <img class="post-img" src="friendlyname.png">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="3090Ti.png">
+                    <img class="post-img" src="3090Ti.png">
+                </div>
+            </div>
+            <p class="post-excerpt">For the full transformation, I also changed the name of my GPU — from GTX 1660 Super to RTX 3090 Ti. I just pressed Windows Key + R, typed “regedit”, and looked for the DeviceDesc entry that had “NVIDIA GeForce GTX 1660 Super” in it. I changed the value to “NVIDIA GeForce RTX 3090 Ti.” <br> <br>
+
+                I also added a new string named FriendlyName and gave it the same value: “NVIDIA GeForce RTX 3090 Ti.” After restarting my PC, boom — it now shows as an RTX 3090 Ti. Didn’t know upgrading to a 3090 Ti was that cheap hahaha.<br> <br>
+                
+                If you want to try it too, here’s a more precise guide:
+                <div class="reddit"><a href="https://www.reddit.com/r/computer_help/comments/15jir1a/is_there_a_way_to_change_my_gpu_name_in_task/" target="_blank">Click Here</a></div></p>
+        </div>
+
+        <div class="post-card">
+            <h2 class="post-title">Midnight Build Showcase</h2>
+            <p class="post-date">Dec 1, 2025</p>
+            <div class="image-gallery">
+                <div class="gallery-item" data-type="image" data-src="22.jpeg">
+                    <img class="post-img" src="22.jpeg">
+                </div>
+                <div class="gallery-item" data-type="image" data-src="23.jpeg">
+                    <img class="post-img" src="23.jpeg">
+                </div>
+            </div>
+            <p class="post-excerpt">The Midnight Build is complete. With the black chassis and white components, it really gives off that midnight vibe.</p>
+        </div>
+
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close" id="closeBtn">&times;</span>
+        <span class="lightbox-nav lightbox-prev" id="prevBtn">&#8249;</span>
+        <span class="lightbox-nav lightbox-next" id="nextBtn">&#8250;</span>
+        <img class="lightbox-content" id="lightbox-img" src="" alt="Enlarged view" style="display: none;">
+        <video class="lightbox-content" id="lightbox-video" controls style="display: none;">
+            <source src="" type="video/mp4">
+        </video>
+    </div>
+
+    <script>
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxVideo = document.getElementById('lightbox-video');
+        const closeBtn = document.getElementById('closeBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const allGalleryItems = document.querySelectorAll('.gallery-item');
+        
+        let currentIndex = 0;
+        let currentGalleryItems = [];
+
+        // Add click event to all gallery items
+        allGalleryItems.forEach((item) => {
+            item.addEventListener('click', function() {
+                // Get all items in the same gallery
+                const gallery = this.closest('.image-gallery');
+                currentGalleryItems = Array.from(gallery.querySelectorAll('.gallery-item'));
+                currentIndex = currentGalleryItems.indexOf(this);
+                
+                const type = this.getAttribute('data-type');
+                const src = this.getAttribute('data-src');
+                openLightbox(src, type);
+                updateNavButtons();
+            });
+        });
+
+        function openLightbox(src, type) {
+            lightbox.classList.add('active');
+            
+            if (type === 'video') {
+                lightboxImg.style.display = 'none';
+                lightboxVideo.style.display = 'block';
+                lightboxVideo.querySelector('source').src = src;
+                lightboxVideo.load();
+                lightboxVideo.play();
+            } else {
+                lightboxVideo.style.display = 'none';
+                lightboxVideo.pause();
+                lightboxImg.style.display = 'block';
+                lightboxImg.src = src;
+            }
+            
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close lightbox function
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            lightboxVideo.pause();
+            document.body.style.overflow = 'auto';
+        }
+
+        // Navigate to previous item
+        function showPrevItem() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                const item = currentGalleryItems[currentIndex];
+                const type = item.getAttribute('data-type');
+                const src = item.getAttribute('data-src');
+                
+                if (type === 'video') {
+                    lightboxImg.style.display = 'none';
+                    lightboxVideo.style.display = 'block';
+                    lightboxVideo.querySelector('source').src = src;
+                    lightboxVideo.load();
+                    lightboxVideo.play();
+                } else {
+                    lightboxVideo.style.display = 'none';
+                    lightboxVideo.pause();
+                    lightboxImg.style.display = 'block';
+                    lightboxImg.src = src;
+                }
+                
+                updateNavButtons();
+            }
+        }
+
+        // Navigate to next item
+        function showNextItem() {
+            if (currentIndex < currentGalleryItems.length - 1) {
+                currentIndex++;
+                const item = currentGalleryItems[currentIndex];
+                const type = item.getAttribute('data-type');
+                const src = item.getAttribute('data-src');
+                
+                if (type === 'video') {
+                    lightboxImg.style.display = 'none';
+                    lightboxVideo.style.display = 'block';
+                    lightboxVideo.querySelector('source').src = src;
+                    lightboxVideo.load();
+                    lightboxVideo.play();
+                } else {
+                    lightboxVideo.style.display = 'none';
+                    lightboxVideo.pause();
+                    lightboxImg.style.display = 'block';
+                    lightboxImg.src = src;
+                }
+                
+                updateNavButtons();
+            }
+        }
+
+        // Update navigation button visibility
+        function updateNavButtons() {
+            if (currentGalleryItems.length <= 1) {
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+            } else {
+                prevBtn.classList.toggle('hidden', currentIndex === 0);
+                nextBtn.classList.toggle('hidden', currentIndex === currentGalleryItems.length - 1);
+            }
+        }
+
+        // Close when clicking the X button
+        closeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeLightbox();
+        });
+
+        // Navigation button events
+        prevBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            showPrevItem();
+        });
+
+        nextBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            showNextItem();
+        });
+
+        // Close when clicking the background
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (lightbox.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                    showPrevItem();
+                } else if (e.key === 'ArrowRight') {
+                    showNextItem();
+                }
+            }
+        });
+    </script>
+
+    <footer>
+        © 2025 My GPU Customization Journey
+    </footer>
+</body>
+</html>
